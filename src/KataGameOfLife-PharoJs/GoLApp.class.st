@@ -9,6 +9,9 @@ Class {
 		'model',
 		'root'
 	],
+	#pools : [
+		'WebWorkerGlobals'
+	],
 	#classInstVars : [
 		'staticComponents'
 	],
@@ -90,7 +93,13 @@ GoLApp class >> updateHtmlRoot: root [
 	<pharoJsSkip>
 	root language: 'en'.
 	root stylesheet url:
-		'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'
+		'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'.
+	root script url: GBCOIServiceWorker appJsFileName
+]
+
+{ #category : 'description' }
+GoLApp class >> workers [ 
+	^ { GoLAppWW. GBCOIServiceWorker }
 ]
 
 { #category : 'as yet unclassified' }
@@ -191,21 +200,43 @@ GoLApp >> sceneFactory [
 { #category : 'initialize-release' }
 GoLApp >> start [
 
-	| scene |
+	| ww mouseBuffer mouseArray |
 	super start.
+
 	self initializeComponentHolder.
-	model := GameOfLife col: 30 row: 30.
-	(self componentNamed: #plotter) scene: (scene := self sceneFactory).
+	ww := WebJobWorker createWorker: GoLAppWW.
+	mouseBuffer := SharedArrayBuffer new: 64.
+	mouseArray := Int32Array new: mouseBuffer.
+	ww announcer
+		when: GBWWReady
+		do: [ :announcement |
+				| job offscreen event |
+				offscreen := (self componentNamed: #plotter)
+					             transferControlToOffscreen.
+				event := GBWWSetupCanvas new
+					         canvas: offscreen;
+					         mouseBuffer: mouseBuffer;
+					         yourself.
+
+				job := ww postMessage: event.
+				job callbackBlock: [  ] ]
+		for: self.
 	(document getElementById: #start)
 		addEventListener: #click
-		block: [ clock start ].
+		block: [ ww postMessage: GBWWStart new ].
 	(document getElementById: #stop)
 		addEventListener: #click
-		block: [ clock stop ].
-	(document getElementById: #tps)
-		addEventListener: #input
-		block: [ clock requestedTps: (document getElementById: #tps) value ].
-	(document getElementById: #step)
-		addEventListener: #click
-		block: [ clock tick ]
+		block: [ ww postMessage: GBWWStop new ].
+
+	(document getElementById: #tps) addEventListener: #input block: [
+			ww postMessage: (GBWWRequestTPS new
+					 requestedValue: (document getElementById: #tps) value;
+					 yourself) ].
+
+	(self componentNamed: #plotter) onMouseMoveDo: [ :event |
+			mouseArray
+				at: 1 put: event x;
+				at: 2 put: event y ].
+	(self componentNamed: #plotter) onMouseClickDo: [ :event |
+		mouseArray at: 3 put: 1 ]
 ]
