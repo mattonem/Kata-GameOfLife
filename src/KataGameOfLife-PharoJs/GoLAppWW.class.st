@@ -67,7 +67,7 @@ GoLAppWW >> randomColor [
 { #category : 'as yet unclassified' }
 GoLAppWW >> sceneFactory [
 
-	| orchestrator mouseEvent mouseBuffer ticker |
+	| orchestrator mouseEvent ticker inputMnanager |
 	drawEvent := GBDrawFullClearSequenceStartOffscreen new yourself.
 	ticker := GBScript new
 		          on: GBCalculate;
@@ -87,23 +87,22 @@ GoLAppWW >> sceneFactory [
 		when: GBWWSetupCanvas
 		do: [ :e |
 				drawEvent canvas: e canvas.
-				mouseBuffer := Int32Array new: e mouseBuffer.
+				inputMnanager := GBInputManager buffer: e inputBuffer.
 				clock start ]
 		for: self.
 	root announcer
 		when: GBMouseGlobalMove
-		do: [ :e | e position: (mouseBuffer at: 1) @ (mouseBuffer at: 2) ]
+		do: [ :e | e position: inputMnanager mousePosition ]
 		for: self.
 	root announcer
-		when: GBMouseGlobalMove
+		when: GBUpdate
 		do: [ :e |
-				(mouseBuffer at: 3) = 1 ifTrue: [
-						| ne |
-						ne := GBMouseGlobalClick new position:
-							      (mouseBuffer at: 1) @ (mouseBuffer at: 2).
-						console log: 'click'.
-						root announcer announce: ne.
-						mouseBuffer at: 3 put: 0 ] ]
+				inputMnanager drainEventsDo: [ :type :code |
+						type = 1 ifTrue: [
+								| ne |
+								ne := GBMouseGlobalClick new position:
+									      inputMnanager mousePosition.
+								root announcer announce: ne ] ] ]
 		for: self.
 	root announcer
 		when: GBWWStart

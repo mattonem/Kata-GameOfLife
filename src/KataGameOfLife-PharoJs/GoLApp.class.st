@@ -200,13 +200,14 @@ GoLApp >> sceneFactory [
 { #category : 'initialize-release' }
 GoLApp >> start [
 
-	| ww mouseBuffer mouseArray |
+	| ww inputManager |
 	super start.
 
 	self initializeComponentHolder.
 	ww := WebJobWorker createWorker: GoLAppWW.
-	mouseBuffer := SharedArrayBuffer new: 64.
-	mouseArray := Int32Array new: mouseBuffer.
+	inputManager := GBInputManager buffer:
+		                (SharedArrayBuffer new: 320 * 4).
+
 	ww announcer
 		when: GBWWReady
 		do: [ :announcement |
@@ -215,11 +216,13 @@ GoLApp >> start [
 					             transferControlToOffscreen.
 				event := GBWWSetupCanvas new
 					         canvas: offscreen;
-					         mouseBuffer: mouseBuffer;
+					         inputBuffer: inputManager buffer;
 					         yourself.
 
+
 				job := ww postMessage: event.
-				job callbackBlock: [  ] ]
+				job callbackBlock: [
+					inputManager attachToCanvas: (self componentNamed: #plotter) ] ]
 		for: self.
 	(document getElementById: #start)
 		addEventListener: #click
@@ -231,12 +234,5 @@ GoLApp >> start [
 	(document getElementById: #tps) addEventListener: #input block: [
 			ww postMessage: (GBWWRequestTPS new
 					 requestedValue: (document getElementById: #tps) value;
-					 yourself) ].
-
-	(self componentNamed: #plotter) onMouseMoveDo: [ :event |
-			mouseArray
-				at: 1 put: event x;
-				at: 2 put: event y ].
-	(self componentNamed: #plotter) onMouseClickDo: [ :event |
-		mouseArray at: 3 put: 1 ]
+					 yourself) ]
 ]
