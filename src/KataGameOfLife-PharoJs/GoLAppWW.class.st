@@ -24,7 +24,7 @@ GoLAppWW >> prepBoard [
 	| manager tempNode tasks loading |
 	manager := GBTaskSequenceManager new.
 	tempNode := GBDrawingTranslation new
-		            position:  (-10 * model height ) @ (-10 * model width);
+		            position: -10 * model height @ (-10 * model width);
 		            yourself.
 	tasks := OrderedCollection new.
 	model cellsDoWithPositon: [ :aCell :position |
@@ -39,9 +39,8 @@ GoLAppWW >> prepBoard [
 			            yourself).
 	manager
 		sequence: tasks;
-		inBetweenDo: [
-				loading progressInc.
-				root announcer announce: drawEvent ];
+		inBetweenDo: [ 
+			loading progressInc ];
 		onFinishDo: [
 				reference deleteAllChildren.
 				reference addElement: tempNode ].
@@ -134,7 +133,7 @@ GoLAppWW >> start [
 
 	| scene |
 	super start.
-	model := GameOfLife col: 10 row: 10.
+	model := GameOfLife col: 20 row: 20.
 	scene := self sceneFactory.
 	self postMessage: GBWWReady new
 ]

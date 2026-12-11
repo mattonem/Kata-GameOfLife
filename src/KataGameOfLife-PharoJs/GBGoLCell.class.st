@@ -34,30 +34,30 @@ GBGoLCell >> cellFactory [
 		              yourself.
 	ref := GBDrawingTranslation new.
 	ref
+		addElement: (statusLayer := GBNode new);
+		addElement: overLayer;
 		addElement: poly;
 		addElement: (GBMouseOverRectangle new corner: poly corner);
 		addElement: (GBMouseClickRectangle new corner: poly corner);
-		addElement: (statusLayer := GBNode new);
-		addElement: overLayer;
 		addElement: (GBScript new
 				 on: GBMouseOverStarted;
 				 do: [
-					 overLayer addElement: overShape.
-					 self needsUpdate ];
+						 overLayer addElement: overShape.
+						 self needsUpdate ];
 				 yourself);
 		addElement: (GBScript new
 				 on: GBMouseOverEnded;
 				 do: [
-					 overLayer deleteAllChildren.
-					 self needsUpdate ];
+						 overLayer deleteAllChildren.
+						 self needsUpdate ];
 				 yourself);
 		addElement: (GBScript new
 				 on: GBMouseElementClicked;
 				 do: [
-					 model isAlive
-						 ifTrue: [ model die ]
-						 ifFalse: [ model getBorn ].
-					 self updateStatus ];
+						 model isAlive
+							 ifTrue: [ model die ]
+							 ifFalse: [ model getBorn ].
+						 self updateStatus ];
 				 yourself).
 
 
