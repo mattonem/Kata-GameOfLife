@@ -33,7 +33,7 @@ GoLAppWW >> prepBoard [
 						(GBGoLCell new
 							 model: aCell;
 							 yourself) ] ].
-	(reference translation: 0 @ 0) addElement:
+	(reference translation: 10 @ 0) addElement:
 		(loading := GBLoadingBar new
 			            max: tasks size;
 			            yourself).
@@ -72,9 +72,9 @@ GoLAppWW >> sceneFactory [
 		          on: GBCalculate;
 		          do: [ model step ];
 		          yourself.
+	mouseEvent := GBMouseGlobalMove new.
 	orchestrator := GBOchestrator new
 		                sequence: {
-				                (mouseEvent := GBMouseGlobalMove new).
 				                GBCalculate new.
 				                GBUpdate new.
 				                drawEvent };
@@ -90,8 +90,11 @@ GoLAppWW >> sceneFactory [
 				clock start ]
 		for: self.
 	root announcer
-		when: GBMouseGlobalMove
-		do: [ :e | e position: inputMnanager mousePosition ]
+		when: GBUpdate
+		do: [ :e |
+				inputMnanager mousePosition = mouseEvent position ifFalse: [
+						mouseEvent position: inputMnanager mousePosition.
+						root announcer announce: mouseEvent ] ]
 		for: self.
 	root announcer
 		when: GBUpdate
@@ -116,7 +119,7 @@ GoLAppWW >> sceneFactory [
 		do: [ :e | clock requestedTps: e requestedValue ]
 		for: self.
 	root addElement: (reference := GBDrawingTranslation new
-			              position: 250 @ 250;
+			              position: 200 @ 200;
 			              yourself).
 	root addElement: clock.
 	root addElement: orchestrator.
